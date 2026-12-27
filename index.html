@@ -76,7 +76,14 @@ input[type=range]{padding:0;border:0;accent-color:var(--fill);background:none}in
 .kut{--l:26px;--w:3px;padding:9px;width:max-content;max-width:100%;margin:auto}
 #cv{display:block;height:min(38svh,112vw);max-width:100%}
 .sorting .kut,.sorting #ptool{display:none}.typing #cv{height:25svh}.typing #ptool,.typing #ttool{display:none}
-#ttool{max-width:460px;margin:8px auto 0;display:grid;gap:6px}#ttool div{display:flex;gap:6px}#ttool button{flex:1;padding:6px 4px;min-height:44px;font-size:17px}#ttool .m button{font-size:15px}#ttool button:disabled{opacity:.4;cursor:default}#t2[aria-pressed=true]{background:var(--fill);color:#fff}#tmsg{text-align:center;line-height:1.3}
+#chips{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding:3px}#chips span{flex:none;font-weight:600;font-size:15px}#chips button{flex:none;min-height:44px;padding:6px 12px;font-size:15px;border-width:1px}#chips button[aria-pressed=true]{background:#2C3E42;border-color:#2C3E42;color:#fff}.typing #chips{display:none}
+#ftop{display:none}.kut{position:relative}#fo{position:absolute;right:-52px;top:0;min-height:44px;width:44px;padding:0;border:2px solid var(--rust);background:#fff}
+#cv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.full{overflow:hidden}.full #stage{position:fixed;inset:0;z-index:20;height:100dvh;border:0;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.full #stage>.bar,.full #fo,.full #fields,.full #foot{display:none}.full #ftop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#ftop b{font:700 26px/1 TBC,sans-serif}#ftop button{min-height:44px;padding:6px 18px}
+.full .kut{padding:0;background:none;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}.full #cv,.full.typing #cv{height:auto;width:min(100cqw,calc(100cqh*var(--ar,.8)))}
+.full #chips{flex:none}.full #ttool,.full #ptool{width:100%;flex:none}.full.typing #chips,.full.typing #ttool{display:none}#tin{flex:none;resize:none;margin-bottom:6px;font-size:18px}.full.typing .kut{flex:none;height:42dvh;margin:0 auto}
+#ttool{max-width:460px;margin:8px auto 0;display:grid;gap:6px}#ttool div{display:flex;gap:6px}#ttool button{flex:1 1 auto;padding:6px 4px;min-height:44px;font-size:17px}#ttool .m button{font-size:15px}#ttool button:disabled{opacity:.4;cursor:default}#t2[aria-pressed=true]{background:var(--fill);color:#fff}#tmsg{text-align:center;line-height:1.3}
 #ptool{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;max-width:460px;margin:8px auto 0}
 #fields{padding:18px 16px 110px;display:grid;gap:16px;max-width:620px;margin:auto}
 #fields h2{font-size:30px}
@@ -98,11 +105,14 @@ fieldset{border:0;margin:0;padding:0}
 </style>
 <div id="stage">
 <div class="bar"><button id="back" class="plain"><img id="logo1" alt="Trailography" width="588" height="483"><span>← Sve razglednice</span></button><span id="saved" class="hint" role="status"></span></div>
+<div id="ftop"><b>Uređivanje</b><button id="fx" class="go">Zatvori</button></div>
+<textarea id="tin" rows="1" hidden aria-label="Tekst"></textarea>
 <div id="tabs"></div>
-<div class="kut"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Pregled slike"></canvas></div>
+<div class="kut"><button id="fo" aria-label="Uredi preko cijelog zaslona"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button><canvas id="cv" width="1080" height="1350" role="img" aria-label="Pregled slike"></canvas></div>
 <div id="ptool"><button id="pick">Dodaj fotku</button><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="Povećaj fotku"></div>
-<div id="ttool" hidden><div><button id="tm" aria-label="Smanji tekst">A−</button><button id="tp" aria-label="Povećaj tekst">A+</button><button id="tl" aria-label="Pomakni lijevo">←</button><button id="tu" aria-label="Pomakni gore">↑</button><button id="td" aria-label="Pomakni dolje">↓</button><button id="tr" aria-label="Pomakni desno">→</button></div>
-<div class="m"><button id="t2">Dva retka</button><button id="t0">Vrati</button><button id="tx" class="go">Gotovo</button></div><p id="tmsg" class="hint" role="status"></p></div>
+<div id="chips" hidden></div>
+<div id="ttool" hidden><div class="m"><button id="tm">− Manje</button><button id="tp">+ Veće</button><button id="t2">Dva retka</button></div>
+<div><button id="tl" aria-label="Pomakni lijevo">←</button><button id="tu" aria-label="Pomakni gore">↑</button><button id="td" aria-label="Pomakni dolje">↓</button><button id="tr" aria-label="Pomakni desno">→</button><button id="t0">Vrati</button><button id="tx" class="go">Gotovo</button></div><p id="tmsg" class="hint" role="status"></p></div>
 </div>
 <div id="fields"></div>
 <div id="foot"><button id="done" class="go">Spremi i objavi</button></div>
@@ -189,13 +199,14 @@ const cells=d=>{const n=BROJ(d);return n===3?[...CELLS.slice(0,2),[13,868,1054,4
 
 // d: razglednica, imgs: {ključ: slika}, prev: pregled s blijedim primjerom teksta
 class Card{
- constructor(c,d,imgs,prev){Object.assign(this,{c,d,imgs,prev,sk:'',hits:{}})}
+ constructor(c,d,imgs,prev){Object.assign(this,{c,d,imgs,prev,sk:'',hits:{},ids:[]})}
  v(id){const t=(this.d.f[id]||'').trim();if(t)return[t,1];return this.prev?[PH(this.d.type,id)||'',.38]:['',1]}
- t(t,x,y,k,s,col,al='left'){this.c.font=fnt(k,s);this.c.fillStyle=col;this.c.textAlign=al;this.c.textBaseline='alphabetic';this.c.fillText(t,x,y);if(this.id)this.hit(t,x,y,k,s,al)}
+ t(t,x,y,k,s,col,al='left'){this.c.font=fnt(k,s);this.c.fillStyle=col;this.c.textAlign=al;this.c.textBaseline='alphabetic';this.c.fillText(t,x,y);if(this.ids.length)this.hit(t,x,y,k,s,al)}
  // --- ručno podešavanje: d.adj['strana.tekst']={s: veličina, x, y: pomak, r: dva retka} ---
  adj(id){return(this.d.adj||{})[this.sk+'.'+id]||{}}
- hit(t,x,y,k,s,al){const w=tw(t,k,s),l=al==='right'?x-w:al==='center'?x-w/2:x,m=this.c.getTransform(),h=this.hits[this.id]||=[1e9,1e9,-1e9,-1e9];for(const[a,b]of[[l,y-s*.76],[l+w,y-s*.76],[l,y+s*.2],[l+w,y+s*.2]]){const X=m.a*a+m.c*b+m.e,Y=m.b*a+m.d*b+m.f;h[0]=Math.min(h[0],X);h[1]=Math.min(h[1],Y);h[2]=Math.max(h[2],X);h[3]=Math.max(h[3],Y)}}
- g(id,x,y,fn){const a=this.adj(id),c=this.c,p=this.id;c.save();if(a.s||a.x||a.y){c.translate(x+(a.x||0),y+(a.y||0));c.scale(a.s||1,a.s||1);c.translate(-x,-y)}this.id=id;fn();this.id=p;c.restore()}
+ hit(t,x,y,k,s,al){const w=tw(t,k,s),l=al==='right'?x-w:al==='center'?x-w/2:x,q=s;this.hb(l,y-q*.76,l+w,y+q*.2)}
+ hb(l,u,r,d){const m=this.c.getTransform();for(const id of this.ids){const h=this.hits[id]||=[1e9,1e9,-1e9,-1e9];for(const[a,b]of[[l,u],[r,u],[l,d],[r,d]]){const X=m.a*a+m.c*b+m.e,Y=m.b*a+m.d*b+m.f;h[0]=Math.min(h[0],X);h[1]=Math.min(h[1],Y);h[2]=Math.max(h[2],X);h[3]=Math.max(h[3],Y)}}}
+ g(id,x,y,fn){const a=this.adj(id),c=this.c;c.save();if(a.s||a.x||a.y){c.translate(x+(a.x||0),y+(a.y||0));c.scale(a.s||1,a.s||1);c.translate(-x,-y)}this.ids.push(id);fn();this.ids.pop();c.restore()}
  // jedan redak koji se sam smanji da stane; po želji dva retka (dir: -1 raste gore, 1 dolje, 0 oko sredine)
  lay(id,t,k,s,max){const l=this.adj(id).r?two(t,k):[t];if(l.length>1)s*=.82;s=Math.min(...l.map(q=>fit(q,k,s,max)));return{l,s,h:(l.length-1)*s*1.04}}
  tt(id,t,x,y,k,s,max,col,al='left',dir=0){const q=this.lay(id,t,k,s,max),y0=y-(dir<0?q.h:dir?0:q.h/2);this.g(id,x,y,()=>q.l.forEach((v,i)=>this.t(v,x,y0+i*q.s*1.04,k,q.s,col,al)));return q}
@@ -211,7 +222,8 @@ class Card{
  line2(){const f=this.d.f,T=this.d.type,id=T==='planina'?'visina':'mjesto',own=(f[id]||'').trim(),km=(f.duljina||'').trim();if(own)return[own,1];if(km&&T==='setnja')return[km,1];if(km&&T==='bicikl')return[km+' biciklom',1];return this.v(id)}
  front(){this.sk='front';this.frame();this.photo('main','main',RECT);this.shade(980,.8,.47);
   const[n,o]=this.v('naziv'),N=up(n);const[s,p]=this.line2();let h=0;this.a(p,()=>h=this.tt('podnaslov',s,60,1289.7,'m',42,960,W,'left',-1).h);this.a(o,()=>this.tt('naziv',N,60,1237.8-h,'b',80,960,W,'left',-1))}
- stamp(){const c=this.c,r=(dx,dy,col,lw)=>{c.fillStyle=c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.setLineDash([.01,18]);c.fillRect(dx,dy,216,180);c.strokeRect(dx,dy,216,180);c.setLineDash([])};
+ stamp(){this.g('marka',912,150,()=>{this.hb(796,52,1028,248);this.stamp0()})}
+ stamp0(){const c=this.c,r=(dx,dy,col,lw)=>{c.fillStyle=c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.setLineDash([.01,18]);c.fillRect(dx,dy,216,180);c.strokeRect(dx,dy,216,180);c.setLineDash([])};
   c.save();c.translate(804,60);r(2,3,'#C3CECA',14);r(0,0,W,12);c.imageSmoothingQuality='high';if(logo.width)c.drawImage(logo,10,9,196,161);c.restore()}
  base(title,sub,id='naziv'){this.frame();this.c.fillStyle=BG;this.c.fillRect(13,13,1054,1324);const T=up(title[0]);
   let h=0;this.a(title[1],()=>h=this.tt(id,T,63,this.adj(id).r?122:137,'b',88,700,INK,'left',1).h);this.a(sub[1],()=>this.tt('podnaslov',sub[0],64,h?181+h:195.3,'m',46,700,INK,'left',1));this.stamp()}
@@ -221,9 +233,10 @@ class Card{
  msg1(){const[m,o]=this.v('poruka');if(!m)return;let s=84,l=[m.replace(/\n/g,' ')];if(tw(m,'c',84)>900){s=fit(l[0],'c',84,900);if(s<64){l=wrap(m,'c',66,820);s=66;if(l.length>2){l=[m.replace(/\n/g,' ')];s=fit(l[0],'c',66,900)}}}
   this.a(o,()=>this.rot(540,1200,()=>this.g('poruka',540,1200,()=>l.forEach((t,i)=>this.t(t,540,1227.7+(i-(l.length-1)/2)*s,'c',s,RED,'center')))))}
  dash(lw=11){const c=this.c;c.strokeStyle=RED;c.lineWidth=lw;c.lineJoin='round';c.lineCap='butt';c.setLineDash([20,11])}
- list(rows,y0,st,r,ns,ds,dn,dd){const c=this.c,X=i=>i%2?180:116,Y=i=>y0+st*i;if(!rows.length)return;
+ list(...a){this.g('popis',540,690,()=>this.list0(...a))}
+ list0(rows,y0,st,r,ns,ds,dn,dd){const c=this.c,X=i=>i%2?180:116,Y=i=>y0+st*i;if(!rows.length)return;
   c.save();this.dash();c.beginPath();c.moveTo(X(0),Y(0));for(let i=1;i<rows.length;i++)c.bezierCurveTo(X(i-1),Y(i)-st/2,X(i),Y(i)-st/2,X(i),Y(i));c.stroke();c.restore();
-  rows.forEach(([a,b,o,n],i)=>{c.beginPath();c.arc(X(i),Y(i),r,0,7);c.fillStyle=RED;c.fill();c.lineWidth=10;c.strokeStyle=BG;c.stroke();this.t(''+(i+1),X(i),Y(i)+16*Math.min(1,r/33),'b',46*Math.min(1,r/33),W,'center');
+  rows.forEach(([a,b,o,n],i)=>{this.hb(X(i)-r-5,Y(i)-r-5,X(i)+r+5,Y(i)+r+5);c.beginPath();c.arc(X(i),Y(i),r,0,7);c.fillStyle=RED;c.fill();c.lineWidth=10;c.strokeStyle=BG;c.stroke();this.t(''+(i+1),X(i),Y(i)+16*Math.min(1,r/33),'b',46*Math.min(1,r/33),W,'center');
    this.a(o,()=>{if(dn==null){const q=this.tt('m'+n,a,250,Y(i)+ns*.35,'b',ns,b?500:766,INK),x=250+Math.max(...q.l.map(v=>tw(v,'b',q.s)))*(this.adj('m'+n).s||1)+18;if(b)this.tt('o'+n,b,x,Y(i)+ns*.35,'m',ds,1016-x,INK);return}
     this.tt('m'+n,a,270,Y(i)+(b?dn:16),'b',ns,746,INK,'left',b?-1:0);if(b)this.tt('o'+n,b,270,Y(i)+dd,'m',ds,746,INK,'left',1)})})}
  rows(n,mk){const any=[...Array(n)].some((_,i)=>mk(i,0)[0]);const o=[];for(let i=0;i<n;i++){const r=mk(i,!any&&this.prev);if(r[0])o.push([r[0],r[1],r[2],i+1])}return o}
@@ -233,34 +246,34 @@ class Card{
  back_kratka(){this.base(this.v('naziv'),this.sub());const c=this.c,[m,o]=this.v('velika');
   if(m){let z=156,l;for(;;z-=4){l=m.includes('\n')?m.split('\n').map(x=>x.trim()).filter(Boolean):wrap(m,'s',z,z>120?760:876);if((l.length*z*1.06<=600&&Math.max(...l.map(x=>tw(x,'s',z)))<=876)||z<60)break}
    this.a(o,()=>this.g('velika',140,667,()=>l.forEach((t,i)=>this.t(t,140,667+z*.34+(i-(l.length-1)/2)*z*1.06,'s',z,INK))))}
-  c.save();this.dash();c.beginPath();c.moveTo(84,340);c.lineTo(84,994);c.stroke();c.restore();
+  this.g('crta',84,667,()=>{this.hb(70,340,98,994);c.save();this.dash();c.beginPath();c.moveTo(84,340);c.lineTo(84,994);c.stroke();c.restore()});
   this.rule();this.msg1()}
  // jedan raspored služi za više vrsta
  back(){this.sk='back';this['back_'+({setnja:'planina',bicikl:'planina',kamp:'obitelj',dani:'grad'}[this.d.type]||this.d.type)]()}
  back_obitelj(){this.base(this.v('naziv'),this.sub());const T=this.d.type,f=this.d.f,c=this.c,g=k=>(f[k]||'').trim(),any=[1,2,3,4,5].some(i=>g('p'+i));
   const r=[1,2,3,4,5].map(i=>[g('k'+i),g('p'+i)||(!any&&this.prev?PH(T,'p'+i):''),any?1:.38,i]).filter(x=>x[0]&&x[1]),st=137;
-  if(r.length){c.save();this.dash();c.beginPath();c.moveTo(84,340);c.lineTo(84,446+st*(r.length-1));c.stroke();c.restore();
-   r.forEach(([a,b,o,n],i)=>{const y=400+st*i;this.a(o,()=>{const q=this.tt('k'+n,a,140,y,'m',44,400,INK);this.tt('p'+n,b,1016,y,'b',60,850-Math.max(...q.l.map(v=>tw(v,'m',q.s))),INK,'right')});if(i<r.length-1){c.fillStyle=LN;c.fillRect(140,y+40,876,2)}})}
+  if(r.length)this.g('popis',540,690,()=>{this.hb(70,340,1016,446+st*(r.length-1));c.save();this.dash();c.beginPath();c.moveTo(84,340);c.lineTo(84,446+st*(r.length-1));c.stroke();c.restore();
+   r.forEach(([a,b,o,n],i)=>{const y=400+st*i;this.a(o,()=>{const q=this.tt('k'+n,a,140,y,'m',44,400,INK);this.tt('p'+n,b,1016,y,'b',60,850-Math.max(...q.l.map(v=>tw(v,'m',q.s))),INK,'right')});if(i<r.length-1){c.fillStyle=LN;c.fillRect(140,y+40,876,2)}})});
   this.rule();this.msg1()}
  // rečenice se jednako rasporede od vrha do dna crte
  back_opcenita(){this.base(this.v('naziv'),this.sub());const f=this.d.f,r=this.rows(4,(i,g)=>g?[PH('opcenita','s'+(i+1)),.38,i]:[(f['s'+(i+1)]||'').trim(),1,i]);let s=r.length<4?63:57,G,n;
   do{s--;G=r.map(x=>wrap(x[0],x[2]?'m':'b',s,s>54?720:876));n=G.flat().length}while(n*s*68/56+(G.length-1)*30>660&&s>32);
-  if(r.length){const lh=s*68/56,gap=G.length>1?Math.min(140,(654-n*lh)/(G.length-1)):0,h=n*lh+gap*(G.length-1);let y=340+s*.88;
+  if(r.length)this.g('popis',540,690,()=>{const lh=s*68/56,gap=G.length>1?Math.min(140,(654-n*lh)/(G.length-1)):0,h=n*lh+gap*(G.length-1);let y=340+s*.88;
    this.c.save();this.dash();this.c.beginPath();this.c.moveTo(84,340);this.c.lineTo(84,340+h);this.c.stroke();this.c.restore();
-   G.forEach((l,i)=>{this.a(r[i][1],()=>this.g('s'+r[i][3],140,y,()=>l.forEach(t=>{this.t(t,140,y,r[i][2]?'m':'b',s,INK);y+=lh})));y+=gap})}
+   G.forEach((l,i)=>{this.a(r[i][1],()=>this.g('s'+r[i][3],140,y,()=>l.forEach(t=>{this.t(t,140,y,r[i][2]?'m':'b',s,INK);y+=lh})));y+=gap})});
   this.rule();this.msg1()}
- back_planina(){const c=this.c,f=this.d.f;this.base(this.v('naziv'),this.sub());this.route();
-  c.fillStyle=LN;c.fillRect(538,922,2,364);
+ back_planina(){const c=this.c,f=this.d.f;this.base(this.v('naziv'),this.sub());this.g('ruta',540,600,()=>this.route());
+  c.fillStyle=LN;c.fillRect(538,922,2,364);this.g('podaci',796,1104,()=>{this.hb(576,922,1016,1286);
   const rows=ROWS[this.d.type].map(([k,l])=>[k,l,...this.v(k)]).filter(r=>r[2]);
   rows.forEach(([k,l,t,o],i)=>{const y=922+98*i,te=i===3;this.t(l,576,y+53.7-(te?3.7:0),'m',36,INK);const lx=576+tw(l,'m',36)+14;let s=te?50:58,ar=0;
    if(k==='duljina'&&ARR[f.smjer]){this.paths([ARR[f.smjer]],lx,y+23.7,.9,INK,4);ar=54}
    this.a(o,()=>{if(te&&LEV[t]){s=fit(t,'b',s,1016-lx-ar-136);this.g(k,1016,y+50,()=>{this.t(t,1016,y+50,'b',s,INK,'right');this.paths(PEAK,1016-tw(t,'b',s)-136,y+18,.75,INK,4,LEV[t])})}else this.tt(k,t,1016,y+53.7-(te?3.7:0)-(this.adj(k).r?10:0),'b',s,1016-lx-ar-(te?136:0),INK,'right')});
-   c.fillStyle=LN;c.fillRect(576,y+(te?68:69),440,2)});
+   c.fillStyle=LN;c.fillRect(576,y+(te?68:69),440,2)})});
   const[m,o]=this.v('poruka');if(m){let s=72,l;for(;;s-=2){l=m.includes('\n')?m.split('\n').map(x=>x.trim()).filter(Boolean):wrap(m,'c',s,410);if((l.length*s*1.02<=300&&Math.max(...l.map(x=>tw(x,'c',s)))<=430)||s<36)break}
    this.a(o,()=>this.rot(282,1104,()=>this.g('poruka',282,1104,()=>l.forEach((t,i)=>this.t(t,282,1127.9+(i-(l.length-1)/2)*s*1.02,'c',s,RED,'center')))))}}
  route(){const c=this.c,f=this.d.f,R=this.d.route;let g=1,r=R;if(!r){if(!this.prev)return;r={xy:SAMPLE};g=.3}
   const m=routeGeom(r,f.smjer),line=m.line,S=line[0];if(!R)m.hi=line.length-1;const pos=f.vrhPos==null||f.vrhPos===''?m.hi:Math.round(f.vrhPos/100*(line.length-1)),M=f.trokut==='ne'?null:line[pos];
-  c.save();c.globalAlpha=g;c.translate(100,315);c.save();this.dash();c.stroke(smoothPath(line));c.restore();const used=[[S[0]-26,S[1]-26,S[0]+26,S[1]+26]];
+  c.save();c.globalAlpha=g;c.translate(100,315);c.save();this.dash();c.stroke(smoothPath(line));c.restore();const LX=line.map(a=>a[0]),LY=line.map(a=>a[1]);this.hb(Math.min(...LX)-14,Math.min(...LY)-14,Math.max(...LX)+14,Math.max(...LY)+14);const used=[[S[0]-26,S[1]-26,S[0]+26,S[1]+26]];
   if(M){c.fillStyle=c.strokeStyle=INK;c.lineWidth=6;c.lineJoin='round';const q=new Path2D(`M${M[0]} ${M[1]-46} l34 54 h-68 Z`);c.fill(q);c.stroke(q);used.push([M[0]-36,M[1]-52,M[0]+36,M[1]+14])}
   c.beginPath();c.arc(S[0],S[1],17,0,7);c.fillStyle=W;c.fill();c.strokeStyle=RED;c.lineWidth=12;c.stroke();
   const vt=(f.vrhTekst||f.visina||'').trim()||(this.prev?PH(this.d.type,'vrhTekst'):''),pt=this.v('polaziste')[0];
@@ -273,12 +286,14 @@ class Card{
   this.g('glavni',540,cy,()=>L.forEach((q,i)=>{const y=cy+sh/2+(i-(L.length-1)/2)*lh,m=i===L.length-1&&num&&q.match(/^(.*?)(\d+)$/);if(m){const a=tw(m[1],'b',s),x=540-(a+tw(m[2],'b',s))/2;this.t(m[1],x,y,'b',s,W);this.t(m[2],x+a,y,'b',s,YEL)}else this.t(q,540,y,'b',s,W,'center')}));
   if(n)this.a(o,()=>this.tt('naziv',n,540,824.4,'b',76,980,W,'center',-1));
   if(sel!=null&&this.prev&&R[sel]){const r=R[sel];c.strokeStyle=YEL;c.lineWidth=10;c.strokeRect(r[0]+5,r[1]+5,r[2]-10,r[3]-10)}}
- place(i){this.sk='place'+i;this.frame();this.photo('p'+i,'p'+i,RECT);this.shade(970,.82,.5);this.t(''+i,60,1301.6,'b',184,YEL);const x=60+tw(''+i,'b',184)+26;const[n,o]=this.v('m'+i),N=up(n);const[s,p]=this.v('d'+i);let h=0;this.a(p,()=>h=this.tt('podnaslov',s,x,1285.9,'m',42,1020-x,W,'left',-1).h);this.a(o,()=>this.tt('naziv',N,x,1234-h,'b',80,1020-x,W,'left',-1))}
+ place(i){this.sk='place'+i;this.frame();this.photo('p'+i,'p'+i,RECT);this.shade(970,.82,.5);this.g('broj',60,1301.6,()=>this.t(''+i,60,1301.6,'b',184,YEL));const x=60+tw(''+i,'b',184)+26;const[n,o]=this.v('m'+i),N=up(n);const[s,p]=this.v('d'+i);let h=0;this.a(p,()=>h=this.tt('podnaslov',s,x,1285.9,'m',42,1020-x,W,'left',-1).h);this.a(o,()=>this.tt('naziv',N,x,1234-h,'b',80,1020-x,W,'left',-1))}
  toplist(){this.sk='top';const f=this.d.f,g=k=>(f[k]||'').trim(),N=BROJ(this.d);this.base([GLAVNI(this.d),1],this.v('naziv'),'glavni');
   const r=this.rows(N,(i,s)=>{const G=k=>s?PH('top5',k):g(k),n=i+1;return[G('m'+n),(N>7?[G('d'+n)]:[G('d'+n),G('o'+n)]).filter(Boolean).join(': '),s?.38:1]}),n=r.length;
   n>7?this.list(r,340,Math.min(88,676/(n-1)),28,50,38):n>5?this.list(r,345,645/(n-1),32,48,38,-3,40):this.list(r,n<4?400:365,n<4?250:n<5?195:150,35,54,42,-4,45.6);this.rule();this.msg1()}
  extra(k){this.photo(k,k,[0,0,1080,1350])}
- story(){const c=this.c;c.fillStyle=INK;c.fillRect(0,0,1080,1920);c.save();c.translate(86,294);c.scale(.84,.84);c.rotate(-2*Math.PI/180);c.shadowColor='#0006';c.shadowBlur=40;c.shadowOffsetY=12;c.fillStyle=W;c.fillRect(0,0,1080,1350);c.shadowColor='transparent';this.d.type==='top5'?this.cover():this.front();c.restore();this.sk='story';this.hits={};
+ story(){const c=this.c;c.fillStyle=INK;c.fillRect(0,0,1080,1920);const pos=()=>{c.translate(86,294);c.scale(.84,.84);c.rotate(-2*Math.PI/180)};this.sk='story';
+  this.g('razglednica',540,861,()=>{pos();c.shadowColor='#0006';c.shadowBlur=40;c.shadowOffsetY=12;c.fillStyle=W;c.fillRect(0,0,1080,1350);c.shadowColor='transparent';this.d.type==='top5'?this.cover():this.front()});
+  this.sk='story';this.hits={};this.g('razglednica',540,861,()=>{pos();this.hb(0,0,1080,1350)});
   const[t,o]=this.v('storyTekst'),s=fit(t,'b',60,820);if(!t)return;this.c.save();c.translate(540,1505);c.rotate(2*Math.PI/180);this.g('storyTekst',0,0,()=>{const w=tw(t,'b',s)+88;c.fillStyle=W;c.beginPath();c.roundRect?c.roundRect(-w/2,-55,w,110,20):c.rect(-w/2,-55,w,110);c.fill();this.t(t,0,s*.34,'b',s,INK,'center')});c.restore()}
 }
 // --- ruta ---
@@ -356,25 +371,39 @@ const LISTA=()=>[...Array(BROJ(D))].map((_,i)=>i+1);
 const slides=()=>{const x={n:'Fotke'+(D.ex.length?` (${D.ex.length})`:''),k:'extra'},a=D.type==='top5'?[{n:'Naslovnica',k:'cover'},...LISTA().map(i=>({n:i+'. mjesto',k:'place',i})),x,{n:'Popis',k:'top'}]:[{n:'Prednja',k:'front'},x,{n:'Stražnja',k:'back'}];return[...a,{n:'Story',k:'story'}]};
 function paint(c,s,prev){const st=s.k==='story';c.canvas.width=1080;c.canvas.height=st?1920:1350;const K=new Card(c,D,imgs,prev);
  ({front:()=>K.front(),back:()=>K.back(),cover:()=>K.cover(prev?sel:null),place:()=>K.place(s.i),top:()=>K.toplist(),story:()=>K.story(),extra:()=>{const k=s.x||D.ex[exSel];if(k)K.extra(k);else{c.fillStyle='#5b7075';c.fillRect(0,0,1080,1350);K.t('Ovdje dodaj fotke',540,690,'s',58,'#fff','center')}}})[s.k]();return K}
-let raf,HIT={},TX=null;const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!D)return;const c=$('cv').getContext('2d');HIT=paint(c,slides()[cur],true).hits;const h=TX&&HIT[TX];if(h){c.save();c.setLineDash([16,10]);c.lineWidth=5;c.strokeStyle='#fff';c.strokeRect(h[0]-12,h[1]-10,h[2]-h[0]+24,h[3]-h[1]+20);c.lineDashOffset=13;c.strokeStyle='#3B8AB8';c.strokeRect(h[0]-12,h[1]-10,h[2]-h[0]+24,h[3]-h[1]+20);c.restore()}warn()})};
+let raf,HIT={},TX=null;const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!D)return;const c=$('cv').getContext('2d');$('cv').style.setProperty('--ar',slides()[cur].k==='story'?.5625:.8);HIT=paint(c,slides()[cur],true).hits;const h=TX&&HIT[TX];if(h){c.save();c.setLineDash([16,10]);c.lineWidth=5;c.strokeStyle='#fff';c.strokeRect(h[0]-12,h[1]-10,h[2]-h[0]+24,h[3]-h[1]+20);c.lineDashOffset=13;c.strokeStyle='#3B8AB8';c.strokeRect(h[0]-12,h[1]-10,h[2]-h[0]+24,h[3]-h[1]+20);c.restore()}chips();warn()})};
 // --- podešavanje teksta: dodir na tekst na slici, pa veličina, pomak ili dva retka ---
 const skey=()=>{const s=slides()[cur];return s.k+(s.i||'')},akey=()=>skey()+'.'+TX;
-const WRAP=/^(poruka|velika|s\d|storyTekst|polaziste|vrhTekst|tezina)$/;
-function warn(){const m=$('tmsg');if(!TX||!HIT[TX]){m.textContent='';return}const h=HIT[TX],H=slides()[cur].k==='story'?1920:1350,t=12,over=b=>h[0]<b[2]-t&&h[2]>b[0]+t&&h[1]<b[3]-t&&h[3]>b[1]+t,back=['back','top'].includes(slides()[cur].k);
- m.textContent=h[0]<30||h[2]>1050||h[1]<30||h[3]>H-30?'Tekst izlazi preko ruba.':!(D.adj||{})[akey()]?'Povuci tekst prstom ili koristi strelice.':back&&over([804,60,1020,240])?'Tekst prelazi preko marke.':Object.keys(HIT).some(k=>k!==TX&&over(HIT[k]))?'Tekst prelazi preko drugog teksta.':'Povuci tekst prstom ili koristi strelice.'}
+const WRAP=/^(poruka|velika|s\d|storyTekst|polaziste|vrhTekst|tezina|ruta|podaci|popis|marka|crta|razglednica|broj)$/,GRP=/^(ruta|podaci|popis|crta|razglednica)$/;
+const NAME={naziv:'Naziv',glavni:'Naslov',podnaslov:'Redak ispod',ruta:'Ruta',podaci:'Tablica',popis:'Cijeli popis',velika:'Poruka',crta:'Crta',poruka:'Pitanje',marka:'Marka',vrhTekst:'Tekst uz trokut',polaziste:'Polazište',duljina:'Duljina',trajanje:'Trajanje',uspon:'Uspon',podloga:'Podloga',tezina:'Težina',storyTekst:'Naljepnica',razglednica:'Razglednica',broj:'Broj'},ORD=Object.keys(NAME);
+const nm=id=>NAME[id]||id.slice(1)+'. '+({m:D.type==='dani'?'dan':'naziv',o:D.type==='dani'?'plan':'opis',k:'lijevo',p:'desno',s:'rečenica'}[id[0]]||id);
+// traka s nazivima svega što se na ovoj slici može povećati, smanjiti i pomaknuti
+let strip='';function chips(){const L=Object.keys(HIT).sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)),g=slides()[cur].k==='back'&&RUTA.includes(D.type)&&!D.route,k=skey()+L+TX+g+D.id;if(k===strip)return;strip=k;const x=$('chips');x.hidden=!L.length;const sl=x.scrollLeft,B=L.filter(id=>!(g&&id==='ruta')).map(id=>{const b=btn(nm(id),()=>setTx(TX===id?null:id));b.setAttribute('aria-pressed',TX===id);return b});
+ if(g)B.unshift(btn('Dodaj rutu (GPX)',async()=>{if(full){setFull(false);await new Promise(r=>setTimeout(r,300))}const r=$('ruta');r.style.scrollMarginTop=$('stage').offsetHeight+12+'px';innerWidth<860?scrollTo(0,r.offsetTop-$('stage').offsetHeight-12):r.scrollIntoView()},'go'));x.replaceChildren(el('span',{},'Podesi:'),...B);x.scrollLeft=sl;x.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
+// --- preko cijelog zaslona ---
+let full=false,pushed=false;
+function setFull(on,back){if(full===on)return;full=on;document.body.classList.toggle('full',on);if(on){try{history.pushState({f:1},'');pushed=true}catch{}}else{if(!back&&pushed)try{history.back()}catch{}pushed=false;TX=null;document.body.classList.remove('typing');if(D)form()}strip='';tool();draw()}
+addEventListener('popstate',()=>{if(full)setFull(false,true)});
+// polje u koje se upisuje odabrani tekst
+const fid=id=>{const s=slides()[cur],T=D.type;if(s.k==='place')return{naziv:'m'+s.i,podnaslov:'d'+s.i}[id];if(s.k==='top')return id==='podnaslov'?'naziv':/^(m\d+|glavni|poruka)$/.test(id)?id:null;if(id==='podnaslov')return s.k==='front'?(T==='planina'?'visina':'mjesto'):'mjesto2';if(T==='dani'&&/^m\d/.test(id))return null;return/^(marka|ruta|podaci|popis|crta|razglednica|broj|tezina)$/.test(id)?null:id};
+function tin(){const i=$('tin'),f=full&&TX&&fid(TX);i.hidden=!f;$('tabs').hidden=!!f;if(!f)return;if(i.dataset.f!==f||document.activeElement!==i)i.value=D.f[f]||'';i.dataset.f=f;i.placeholder='Upiši tekst: '+nm(TX);i.maxLength=/^(poruka|velika|s\d)$/.test(f)?110:60}
+$('tin').oninput=e=>{let v=e.target.value;const f=e.target.dataset.f;if(!/^(poruka|velika|s\d)$/.test(f)&&/\n/.test(v)){v=e.target.value=v.replace(/\n/g,'');e.target.blur()}D.f[f]=v;save();draw()};
+$('fx').onclick=()=>setFull(false);$('fo').onclick=()=>setFull(true);
+function warn(){const m=$('tmsg'),h=TX&&HIT[TX];m.textContent='';if(!h||!(D.adj||{})[akey()])return;const H=slides()[cur].k==='story'?1920:1350,t=12,over=b=>h[0]<b[2]-t&&h[2]>b[0]+t&&h[1]<b[3]-t&&h[3]>b[1]+t;
+ if(h[0]<24||h[2]>1056||h[1]<24||h[3]>H-24)m.textContent='Ovo izlazi preko ruba.';else if(TX!=='marka'&&HIT.marka&&over(HIT.marka))m.textContent='Ovo prelazi preko marke.';else if(!GRP.test(TX)&&Object.keys(HIT).some(k=>k!==TX&&!GRP.test(k)&&over(HIT[k])))m.textContent='Ovo prelazi preko drugog dijela.'}
 function tune(fn){const A=D.adj||={},a=A[akey()]||{};fn(a);for(const k in a)if(!a[k]||k==='s'&&Math.abs(a.s-1)<.01)delete a[k];Object.keys(a).length?A[akey()]=a:delete A[akey()];save();tool();draw()}
 const setTx=id=>{TX=id;tool();draw()};
-const hitAt=([x,y])=>Object.entries(HIT).filter(([,h])=>x>h[0]-24&&x<h[2]+24&&y>h[1]-18&&y<h[3]+18).sort((a,b)=>(a[1][3]-a[1][1])-(b[1][3]-b[1][1]))[0]?.[0];
+const hitAt=([x,y])=>Object.entries(HIT).filter(([,h])=>x>h[0]-24&&x<h[2]+24&&y>h[1]-18&&y<h[3]+18).sort((a,b)=>(a[1][3]-a[1][1])*(a[1][2]-a[1][0])-(b[1][3]-b[1][1])*(b[1][2]-b[1][0]))[0]?.[0];
 const slot=()=>{const s=slides()[cur];return s.k==='front'?['main','main',RECT]:s.k==='cover'?['p'+(sel+1),'c'+(sel+1),cells(D)[sel]]:s.k==='place'?['p'+s.i,'p'+s.i,RECT]:s.k==='extra'&&D.ex.length?[D.ex[exSel],D.ex[exSel],[0,0,1080,1350]]:null};
 const crop=()=>{const s=slot();return s&&(D.crop[s[1]]||=( {z:1,x:.5,y:.5}))};
-function tool(){const s=slot(),has=s&&imgs[s[0]];$('ptool').hidden=!s||!!TX;$('ttool').hidden=!TX;$('cv').style.touchAction='pan-y';if(TX){$('cv').style.touchAction='none';const a=(D.adj||{})[akey()]||{};$('t2').hidden=WRAP.test(TX);$('t2').setAttribute('aria-pressed',!!a.r);$('t0').disabled=!Object.keys(a).length;return}if(!s)return;$('pick').textContent=has?'Promijeni fotku':'Dodaj fotku';$('pick').className=has?'':'go';$('zoom').style.visibility=has?'':'hidden';if(has)$('zoom').value=crop().z;$('cv').style.touchAction=has?'none':'pan-y'}
+function tool(){tin();const s=slot(),has=s&&imgs[s[0]];$('ptool').hidden=!s||!!TX;$('ttool').hidden=!TX;$('cv').style.touchAction=full?'none':'pan-y';if(TX){$('cv').style.touchAction='none';const a=(D.adj||{})[akey()]||{};$('t2').hidden=WRAP.test(TX);$('t2').setAttribute('aria-pressed',!!a.r);$('t0').disabled=!Object.keys(a).length;return}if(!s)return;$('pick').textContent=has?'Promijeni fotku':'Dodaj fotku';$('pick').className=has?'':'go';$('zoom').style.visibility=has?'':'hidden';if(has)$('zoom').value=crop().z;$('cv').style.touchAction=has||full?'none':'pan-y'}
 
 // --- polja ---
 function field(id,label,o={}){const i=el(o.area?'textarea':'input',{id:'f_'+id,placeholder:PH(D.type,id),value:D.f[id]||'',maxLength:o.max||60,autocomplete:'off'});if(o.area)i.rows=2;else i.type='text';if(o.mode)i.inputMode=o.mode;i.oninput=()=>{D.f[id]=i.value;save();draw()};return el('div',{className:'f'},el('label',{htmlFor:i.id},label),i)}
 function seg(id,label,opts=SEG[id],def=''){const w=el('div',{className:'seg'});const r=()=>w.replaceChildren(...opts.map(([v,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{D.f[id]=v;save();draw();r()}});b.setAttribute('aria-pressed',(D.f[id]||def)===v);return b}));r();return el('fieldset',{},el('legend',{},label),w)}
 function pick(id,label){const s=el('select',{id:'f_'+id},...SIDE.map(([v,t])=>el('option',{value:v,textContent:t})));s.value=D.f[id]||'auto';s.onchange=()=>{D.f[id]=s.value;save();draw()};return el('div',{className:'f'},el('label',{htmlFor:s.id},label),s)}
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c}),hint=t=>el('p',{className:'hint',textContent:t}),h2=t=>el('h2',{textContent:t});
-function routeBox(){const b=el('div',{className:'box'},el('b',{},'Ruta'));const m=hint('');m.setAttribute('role','status');
+function routeBox(){const b=el('div',{className:'box',id:'ruta'},el('b',{},'Ruta'));const m=hint('');m.setAttribute('role','status');
  b.append(el('div',{className:'two'},btn('Učitaj GPX',async()=>{const[f]=await ask('fg');if(!f)return;try{const p=parseGpx(await f.text()),st=routeStats(p),k=Math.ceil(p.length/2500);D.route={ll:p.filter((_,i)=>i%k===0||i===p.length-1)};D.f.smjer=routeKind(D.route.ll);delete D.f.vrhPos;
    const n=v=>v.toFixed(v<10?1:0).replace('.',',').replace(',0','');if(!D.f.duljina)D.f.duljina=n(st.km)+' km';if(!D.f.uspon&&st.up!=null)D.f.uspon=Math.round(st.up/10)*10+' m';if(D.type==='planina'&&!D.f.visina&&!D.f.vrhTekst&&st.hi!=null)D.f.vrhTekst=st.hi+' m';save();view()}catch(e){m.textContent=e.message}},D.route?'':'go'),btn('Nacrtaj prstom',openDraw)));
  b.append(hint(D.route?D.route.ll?'Duljinu i uspon usporedi s Komootom.':'Smjer i brojke upiši sama.':'GPX preuzmeš u Komootu. Ako ga nemaš, rutu nacrtaj preko snimke zaslona.'),m);
@@ -394,7 +423,7 @@ function lista(){const w=el('div',{className:'f'},el('label',{htmlFor:'f_broj'},
  s.onchange=()=>{const room=18-+s.value;if(D.ex.length>room){s.value=BROJ(D);say('Prvo makni višak fotki, Instagram prima 20 slika.');return}D.f.broj=s.value;sel=0;save();view()};w.append(s);return w}
 function form(){const s=slides()[cur],F=$('fields'),T=D.type;let a=[];document.body.classList.toggle('sorting',!!sort);
  const LAB={planina:['Naziv vrha ili staze','Visina'],setnja:['Naziv šetnje','Duljina'],bicikl:['Naziv rute','Duljina'],obitelj:['Naziv staze ili izleta','Regija, za obitelj'],kamp:['Naziv kampa','Regija, kamp'],dani:['Naziv mjesta','Država i broj dana']}[T]||['Naziv mjesta','Država, a u Hrvatskoj regija'];
- if(s.k==='front')a=[h2('Prednja strana'),field('naziv',LAB[0],{max:46}),field(T==='planina'?'visina':'mjesto',LAB[1],{max:36}),...(T==='setnja'||T==='bicikl'?[hint('Ako ostaviš prazno, uzme se duljina sa stražnje strane.')]:[]),hint('Fotku pomičeš prstom na slici, a povećavaš s dva prsta ili klizačem. Naziv ne smije prekriti ono glavno.')];
+ if(s.k==='front')a=[h2('Prednja strana'),field('naziv',LAB[0],{max:46}),field(T==='planina'?'visina':'mjesto',LAB[1],{max:36}),...(T==='setnja'||T==='bicikl'?[hint('Ako ostaviš prazno, uzme se duljina sa stražnje strane.')]:[]),hint('Fotku pomičeš prstom na slici, a povećavaš s dva prsta ili klizačem. Naziv ne smije prekriti ono glavno.'),...(RUTA.includes(T)?[btn('Dodaj rutu (GPX) na stražnju stranu',()=>{cur=slides().findIndex(x=>x.k==='back');view();scrollTo(0,0)})]:[])];
  if(s.k==='back'){a=[h2('Stražnja strana'),field('mjesto2',T==='planina'?'Planina i država':'Mjesto na stražnjoj strani',{max:40})];
   if(RUTA.includes(T))a.push(routeBox(),field('polaziste','Polazište',{max:22}),el('div',{className:'two'},field('duljina','Duljina',{max:12}),field('trajanje','Trajanje',{max:14}),...(T==='setnja'?[]:[field('uspon',T==='planina'?'Visinska razlika':'Uspon',{max:12})]),...(T==='planina'?[]:[field('podloga','Podloga',{max:18})]),field('vrhTekst','Tekst uz trokut',{max:12})),seg('smjer','Smjer'),...(T==='bicikl'?[]:[seg('tezina','Težina')]));
   if(REDCI.includes(T)){a.push(hint('Lijevo je naziv, desno podatak. Naziv možeš promijeniti, a redak bez podatka se ne prikaže.'));for(let i=1;i<6;i++){const x=field('k'+i,i+'. naziv',{max:18}),y=field('p'+i,'Podatak',{max:28});a.push(el('div',{className:'two'},x,y))}}
@@ -411,24 +440,25 @@ function form(){const s=slides()[cur],F=$('fields'),T=D.type;let a=[];document.b
   else{const q=[];if(L<mx)q.push(btn(L?'Dodaj još':'Dodaj fotke',addEx,L?'':'go'));if(L>2)q.push(btn('Poredaj dodirom',()=>{sort=[];form()}));a.push(q.length>1?el('div',{className:'two'},...q):q[0]||hint('To je najviše što stane u jednu objavu.'))}
   a.push(m,extraBox())}
  if(s.k==='story')a=[h2('Story'),field('storyTekst','Tekst na naljepnici',{max:36}),hint('Slaže se sama od prednje strane. Visina je 1080 × 1920.')];
- if(s.k!=='extra')a.push(hint('Tekst ti ne stane lijepo? Dodirni ga na slici pa ga smanji, pomakni ili složi u dva retka.'));F.replaceChildren(...a)}
+ if(s.k!=='extra')a.push(hint('Veličinu i mjesto mijenjaš u traci Podesi ispod slike, ili dodirni sliku za prikaz preko cijelog zaslona. Jedan prst pomiče, dva prsta povećavaju.'));F.replaceChildren(...a)}
 function view(){TX=null;if(slides()[cur].k!=='extra')sort=null;$('tabs').replaceChildren(...slides().map((s,i)=>{const b=btn(s.n,()=>{cur=i;view();scrollTo(0,0);$('tabs').children[i].scrollIntoView({inline:'center',block:'nearest'})});b.setAttribute('aria-pressed',i===cur);return b}));form();tool();draw()}
 const show=id=>{for(const s of['home','edit','out'])$(s).hidden=s!==id;scrollTo(0,0)};
 
 // --- prst na fotki ---
 const cv=$('cv'),P=new Map();let moved=0,g0=null;const sc=()=>1080/cv.getBoundingClientRect().width;
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*1080/r.width]};
-let td=null;cv.onpointerdown=e=>{moved=0;if(TX&&!P.size){if(hitAt(pos(e))===TX){cv.setPointerCapture(e.pointerId);const a=(D.adj||{})[akey()]||{};td={id:e.pointerId,p:pos(e),x:a.x||0,y:a.y||0}}return}if(slides()[cur].k==='cover'){const[x,y]=pos(e),i=cells(D).findIndex(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);if(i>=0&&i!==sel){sel=i;tool();draw()}}const s=slot();if(!s||!imgs[s[0]])return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);g0=null};
-cv.onpointermove=e=>{if(td){if(e.pointerId!==td.id)return;const p=pos(e),dx=p[0]-td.p[0],dy=p[1]-td.p[1];moved=Math.max(moved,Math.hypot(dx,dy));if(moved>10)tune(a=>{a.x=Math.round(td.x+dx);a.y=Math.round(td.y+dy)});return}const o=P.get(e.pointerId);if(!o)return;const s=slot(),im=imgs[s[0]],c=crop(),[,,w,h]=s[2],n=[e.clientX,e.clientY];moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);P.set(e.pointerId,n);const v=[...P.values()];
+// odabrani dio: jedan prst pomiče, dva prsta povećavaju
+let td=null;const Q=new Map(),near=p=>{const h=HIT[TX];return h&&p[0]>h[0]-40&&p[0]<h[2]+40&&p[1]>h[1]-40&&p[1]<h[3]+40};cv.onpointerdown=e=>{if(!TX||!Q.size)moved=0;if(TX&&!P.size){cv.setPointerCapture(e.pointerId);Q.set(e.pointerId,pos(e));const a=(D.adj||{})[akey()]||{},v=[...Q.values()];td=v.length>1?{d:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]),s:a.s||1}:near(v[0])?{p:v[0],x:a.x||0,y:a.y||0}:null;return}if(slides()[cur].k==='cover'){const[x,y]=pos(e),i=cells(D).findIndex(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);if(i>=0&&i!==sel){sel=i;tool();draw()}}const s=slot();if(!s||!imgs[s[0]])return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);g0=null};
+cv.onpointermove=e=>{if(Q.has(e.pointerId)){const p=pos(e);Q.set(e.pointerId,p);if(!td)return;if(td.d){const v=[...Q.values()];moved=99;if(v.length>1)tune(a=>a.s=Math.min(3,Math.max(.3,td.s*Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])/td.d)));return}const dx=p[0]-td.p[0],dy=p[1]-td.p[1];moved=Math.max(moved,Math.hypot(dx,dy));if(moved>10)tune(a=>{a.x=Math.round(td.x+dx);a.y=Math.round(td.y+dy)});return}const o=P.get(e.pointerId);if(!o)return;const s=slot(),im=imgs[s[0]],c=crop(),[,,w,h]=s[2],n=[e.clientX,e.clientY];moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);P.set(e.pointerId,n);const v=[...P.values()];
  if(v.length>1){const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(!g0)g0=[d,c.z];c.z=Math.min(4,Math.max(1,g0[1]*d/g0[0]));$('zoom').value=c.z}
  else{const k=Math.max(w/im.width,h/im.height)*c.z,sx=im.width*k-w,sy=im.height*k-h,q=sc(),cl=x=>Math.min(1,Math.max(0,x));if(sx>1)c.x=cl(c.x-(n[0]-o[0])*q/sx);if(sy>1)c.y=cl(c.y-(n[1]-o[1])*q/sy)}draw();save()};
-cv.onpointerup=cv.onpointercancel=e=>{td=null;P.delete(e.pointerId);g0=null};
-cv.onclick=e=>{if(moved<=10){const id=hitAt(pos(e));if(id||TX)return setTx(id===TX?null:id||null)}else if(TX)return;const s=slot();if(!s||moved>8||imgs[s[0]])return;if(slides()[cur].k==='cover'){const[x,y]=pos(e),r=s[2];if(x<r[0]||x>r[0]+r[2]||y<r[1]||y>r[1]+r[3])return}setPhoto(s[0])};
-for(const[id,fn]of[['tm',a=>a.s=Math.max(.4,(a.s||1)-.05)],['tp',a=>a.s=Math.min(2,(a.s||1)+.05)],['tl',a=>a.x=(a.x||0)-6],['tr',a=>a.x=(a.x||0)+6],['tu',a=>a.y=(a.y||0)-6],['td',a=>a.y=(a.y||0)+6],['t2',a=>a.r=a.r?0:1],['t0',a=>{for(const k in a)delete a[k]}]])$(id).onclick=()=>tune(fn);
+cv.onpointerup=cv.onpointercancel=e=>{if(Q.delete(e.pointerId))td=null;P.delete(e.pointerId);g0=null};
+cv.onclick=e=>{if(slides()[cur].k==='extra'&&!D.ex.length)return addEx();if(moved<=10){const id=hitAt(pos(e));const e0=slot(),em=e0&&!imgs[e0[0]];if(!full&&(id||TX||!em)){setFull(true);return setTx(id||TX||null)}if(id||TX)return setTx(id===TX?null:id||null)}else if(TX)return;const s=slot();if(!s||moved>8||imgs[s[0]])return;if(slides()[cur].k==='cover'){const[x,y]=pos(e),r=s[2];if(x<r[0]||x>r[0]+r[2]||y<r[1]||y>r[1]+r[3])return}setPhoto(s[0])};
+for(const[id,fn]of[['tm',a=>a.s=Math.max(.3,(a.s||1)-.05)],['tp',a=>a.s=Math.min(3,(a.s||1)+.05)],['tl',a=>a.x=(a.x||0)-6],['tr',a=>a.x=(a.x||0)+6],['tu',a=>a.y=(a.y||0)-6],['td',a=>a.y=(a.y||0)+6],['t2',a=>a.r=a.r?0:1],['t0',a=>{for(const k in a)delete a[k]}]])$(id).onclick=()=>tune(fn);
 $('tx').onclick=()=>setTx(null);
 $('pick').onclick=()=>{const s=slot();if(s)setPhoto(s[0])};$('zoom').oninput=e=>{crop().z=+e.target.value;save();draw()};
 let ty;const typing=e=>{clearTimeout(ty);if(e.type==='focusin'&&e.target.matches('#fields input[type=text],#fields textarea'))document.body.classList.add('typing');else ty=setTimeout(()=>document.body.classList.remove('typing'),350)}; // odgoda: gumb se ne smije pomaknuti usred dodira
-$('fields').addEventListener('focusin',typing);$('fields').addEventListener('focusout',typing);
+$('tin').addEventListener('focus',()=>{clearTimeout(ty);document.body.classList.add('typing')});$('tin').addEventListener('blur',()=>{ty=setTimeout(()=>document.body.classList.remove('typing'),350)});$('fields').addEventListener('focusin',typing);$('fields').addEventListener('focusout',typing);
 
 // --- crtanje rute prstom ---
 let ST=[],under=null,dcx;const dc=$('dc');
@@ -470,6 +500,7 @@ $('done').onclick=async()=>{const b=$('done');b.disabled=true;b.textContent='Sla
 $('all').onclick=async()=>{try{const x=await send(files.filter(f=>f.lab!=='Story'));$('smsg').textContent=x==='dl'?'Slike su u mapi Preuzimanja.':x?'Gotovo. Provjeri jesu li slike u galeriji.':''}catch{$('smsg').textContent='Sve odjednom nije uspjelo. Spremi ih gumbom ispod svake slike.'}};
 $('opis').oninput=()=>{D.f.opis=$('opis').value;save()};$('reop').onclick=()=>{delete D.f.opis;$('opis').value=caption();save()};
 $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('opis').value);b.textContent='Kopirano'}catch{$('opis').select();b.textContent='Označeno, kopiraj ručno'}setTimeout(()=>b.textContent='Kopiraj opis',2200)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&full)setFull(false)});
 $('oback').onclick=()=>{show('edit');view()};$('back').onclick=async()=>{clearTimeout(stimer);await put(D);D=null;home()};
 
 // --- početak ---
