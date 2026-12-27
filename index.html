@@ -27,6 +27,7 @@ h1,h2,h3{font-family:TBC,'Barlow Condensed',sans-serif;font-weight:700;line-heig
 h2{color:var(--rust)}
 p{margin:0}[hidden]{display:none!important}
 button,.btn{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:46px;padding:10px 16px;border-radius:0;border:2px solid var(--rust);background:transparent;color:var(--rust);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+#nova{position:fixed;inset:auto 0 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:16px;background:#2C3E42;color:#fff;font-weight:600;padding:12px 16px max(12px,env(safe-area-inset-bottom))}#nova button{border-color:#fff;color:#fff}
 .go{background:var(--fill);border-color:var(--fill);color:#fff}
 .plain{border-color:transparent;padding-inline:8px}
 :focus-visible{outline:3px solid #3B8AB8;outline-offset:2px}
@@ -37,6 +38,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--fill);background:none}in
 </style>
 </head>
 <body>
+<div id="nova" role="status" hidden><span>Stigla je nova verzija.</span><button>Osvježi</button></div>
 <section id="home">
 <style>
 #hero{position:relative;text-align:center;padding:26px 18px 24px}
@@ -62,7 +64,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--fill);background:none}in
 <div id="types"></div></div>
 <div id="mine" hidden><h2>Moje razglednice</h2><div id="list"></div></div>
 <footer id="dno"><svg aria-hidden="true" viewBox="300 100 1500 849"><path d="M328 949 L544 577 L681 786 L818 505 L888 587 L1106 123 L1289 549 L1395 386 L1766 949 Z" fill="#2C3E42"/><path d="M544 624 L460 763 L473 798 Z M816 567 L656 888 L720 826 Z M1068 271 L835 768 L954 672 Z M1382 470 L1165 825 L1247 758 Z" fill="#D8DCDA"/><path d="M1105 180 C1085 260 1075 350 1092 430 C1105 500 1135 540 1122 600 C1100 680 1015 710 1012 790 C1012 850 1040 900 1062 935" fill="none" stroke="#D8DCDA" stroke-width="11" stroke-dasharray="17 15"/></svg>
-<p class="note">Fotke i tekst ostaju samo na ovom mobitelu, ništa se ne šalje na internet. Gotove slike uvijek spremi u galeriju.</p></footer>
+<p class="note">Fotke i tekst ostaju samo na ovom mobitelu, ništa se ne šalje na internet. Gotove slike uvijek spremi u galeriju.<br><b>Verzija 18</b></p></footer>
 </section>
 
 <section id="edit" hidden>
@@ -518,6 +520,10 @@ const boot=async s=>{const d=s?.id&&(await all()).find(x=>x.id===s.id);d?start(d
 boot();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// usporedi svoju verziju s onom na internetu
+const VER=18,nova=async()=>{try{const t=await(await fetch('sw.js',{cache:'no-store'})).text(),v=+(t.match(/razglednice-(\d+)/)||[])[1];if(v>VER)$('nova').hidden=false}catch{}};
+if(location.protocol!=='file:'){nova();document.addEventListener('visibilitychange',()=>document.hidden||nova())}
+$('nova').lastChild.onclick=async()=>{if(D)await put(D);location.reload()};
 }
 </script>
 </body>
