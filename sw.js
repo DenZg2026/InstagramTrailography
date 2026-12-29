@@ -1,5 +1,5 @@
 // Sprema aplikaciju na mobitel da radi i bez interneta. Uz internet uzima najnoviju verziju.
-const V='razglednice-18',F=["./", "index.html", "manifest.webmanifest", "ikone/ikona-180.png", "ikone/ikona-192.png", "ikone/ikona-512.png"];
+const V='razglednice-22',F=["./", "index.html", "manifest.webmanifest", "ikone/ikona-180.png", "ikone/ikona-192.png", "ikone/ikona-512.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
